@@ -204,8 +204,8 @@ async function exportX(i){const g=S.games[i],rows=aoa(g);
  const name=('成績_'+g.home+'_vs_'+g.away).replace(/[\\\/:*?"<>|\s]/g,'_')+'.xlsx';
  const tsv=()=>{const t=rows.map(r=>r.join('\t')).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>notify('ファイル保存ができないため、表をコピーしました。Excelに貼り付けてください')).catch(()=>modal(`<h2>全選択してコピー→Excelに貼り付け</h2><textarea style="width:100%;height:180px;background:var(--bg);color:var(--tx)" readonly onfocus="this.select()">${esc(t)}</textarea>${CL}`))};
  try{if(!window.XLSX)throw 0;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'成績');const data=XLSX.write(wb,{bookType:'xlsx',type:'array'});
-  const d=window.claude&&await window.claude.use('downloads');if(!d)throw 0;await d.save({filename:name,data})}
- catch(e){if(e&&e.code==='declined')return;tsv()}}
+  const blob=new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+ catch(e){tsv()}}
 
 /* 履歴 */
 function rHist(){
